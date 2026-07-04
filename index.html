@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>One Piece Impossible Mode</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    color: white;
+    overflow: hidden;
+}
+
+.bg {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background: url("https://wallpapercave.com/wp/wp11945445.jpg") no-repeat center center;
+    background-size: cover;
+    filter: brightness(0.5);
+    z-index: -2;
+}
+
+.start-screen {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: rgba(0,0,0,0.75);
+}
+
+.start-screen h1 {
+    font-size: 42px;
+    text-shadow: 0 0 20px red;
+    animation: glow 1.5s infinite alternate;
+}
+
+.start-btn {
+    padding: 15px 30px;
+    font-size: 18px;
+    background: red;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.container {
+    display: none;
+    max-width: 650px;
+    margin: 80px auto;
+    background: rgba(0,0,0,0.8);
+    padding: 25px;
+    border-radius: 15px;
+    text-align: center;
+}
+
+input {
+    padding: 12px;
+    width: 80%;
+    border-radius: 8px;
+    border: none;
+    outline: none;
+}
+
+button {
+    margin-top: 15px;
+    padding: 10px 20px;
+    border-radius: 10px;
+    border: none;
+    background: gold;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.shake {
+    animation: shake 0.4s;
+}
+
+@keyframes shake {
+    0% {transform: translateX(0);}
+    25% {transform: translateX(-10px);}
+    50% {transform: translateX(10px);}
+    75% {transform: translateX(-10px);}
+    100% {transform: translateX(0);}
+}
+
+.correct {
+    box-shadow: 0 0 25px lime;
+}
+
+@keyframes glow {
+    from { text-shadow: 0 0 10px red; }
+    to { text-shadow: 0 0 30px orange; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="bg"></div>
+
+<!-- START -->
+<div class="start-screen" id="startScreen">
+    <h1>☠️ ONE PIECE IMPOSSIBLE MODE ☠️</h1>
+    <button class="start-btn" onclick="startGame()">START</button>
+</div>
+
+<!-- GAME -->
+<div class="container" id="game">
+    <h2>IMPOSSIBLE QUIZ</h2>
+    <p id="question"></p>
+
+    <input type="text" id="answer" placeholder="ONE WORD ONLY..." />
+
+    <br/>
+    <button onclick="checkAnswer()">Submit</button>
+
+    <h3 id="score"></h3>
+</div>
+
+<!-- MUSIC -->
+<audio id="music" loop>
+    <source src="https://vgmsite.com/soundtracks/one-piece-op-5/we-go-full-version.mp3">
+</audio>
+
+<script>
+const questions = [
+    {q:"Era hidden from history?", a:"void"},
+    {q:"Ancient weapon Shirahoshi?", a:"poseidon"},
+    {q:"Roger first name?", a:"gol"},
+    {q:"D represents?", a:"will"},
+    {q:"Seraphim creator?", a:"vegapunk"},
+    {q:"Laugh Tale name?", a:"laugh"},
+    {q:"Gura user before Teach?", a:"whitebeard"},
+    {q:"History stone name?", a:"poneglyph"},
+    {q:"Destroyed Lulusia?", a:"mother"},
+    {q:"Magma admiral?", a:"akainu"},
+    {q:"Shadow ruler?", a:"imu"},
+    {q:"Soul fruit?", a:"soul"},
+    {q:"Ace death place?", a:"marineford"},
+    {q:"Haki trainer?", a:"rayleigh"},
+    {q:"Sun god name?", a:"nika"},
+    {q:"Highest sword grade?", a:"saijo"},
+    {q:"Zoro friend?", a:"kuina"},
+    {q:"Awakening system?", a:"awakening"},
+    {q:"Blackbeard crew?", a:"blackbeard"},
+    {q:"Final island?", a:"laugh"}
+];
+
+let current = 0;
+let score = 0;
+
+const qEl = document.getElementById("question");
+const box = document.getElementById("game");
+const music = document.getElementById("music");
+const input = document.getElementById("answer");
+const scoreEl = document.getElementById("score");
+
+/* FIXED VOICE */
+function playVoice(text, callback) {
+    window.speechSynthesis.cancel(); // IMPORTANT FIX
+
+    const msg = new SpeechSynthesisUtterance(text);
+    msg.rate = 0.95;
+    msg.pitch = 0.9;
+    msg.volume = 1;
+
+    msg.onend = () => {
+        if (callback) callback();
+    };
+
+    window.speechSynthesis.speak(msg);
+}
+
+function startGame() {
+    document.getElementById("startScreen").style.display = "none";
+    box.style.display = "block";
+
+    playVoice(
+        "Welcome to One Piece Impossible Mode. Only true pirates can survive.",
+        () => {
+            music.volume = 0.5;
+            music.loop = true;
+            music.play().catch(()=>{});
+            showQuestion();
+        }
+    );
+}
+
+function showQuestion() {
+    qEl.innerText = questions[current].q;
+}
+
+function checkAnswer() {
+    let user = input.value.toLowerCase().trim();
+
+    if (user === questions[current].a) {
+        score++;
+        box.classList.add("correct");
+        setTimeout(()=>box.classList.remove("correct"),300);
+
+        current++;
+    } else {
+        box.classList.add("shake");
+        setTimeout(()=>box.classList.remove("shake"),400);
+    }
+
+    input.value = "";
+
+    if (current < questions.length) {
+        showQuestion();
+    } else {
+        qEl.innerText = "☠️ IMPOSSIBLE MODE CLEARED ☠️";
+        scoreEl.innerText = `Score: ${score} / ${questions.length}`;
+
+        input.style.display = "none";
+        document.querySelector("button").style.display = "none";
+    }
+}
+</script>
+
+</body>
+</html>
